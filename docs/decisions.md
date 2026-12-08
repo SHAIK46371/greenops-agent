@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | Build route | Code: GitHub Actions and Python | Low-code tools, because a real pull request in a real pipeline shows AI integration better and costs nothing |
 | Repository | Public | Private, because public repositories get free pipeline minutes |
-| Model | GitHub Models free tier, any OpenAI-compatible endpoint as fallback | A paid API by default, because it adds cost and a secret to manage |
+| Model | OpenAI `gpt-5.4-mini` through an API key held as a repository secret. Any OpenAI-compatible endpoint works | GitHub Models, the first choice, because GitHub retired it on 30 July 2026. A local model (Ollama), because it cannot run inside GitHub's hosted pipeline |
 | Agent design | A plain Python loop with four tools | A large agent framework, because it adds setup and hides how the agent works |
 | Who decides | The AI proposes, `agent/policy.py` decides, a person can override with `urgent` | Letting the AI decide alone, because the outcome must be predictable and explainable |
 | Code changes | Suggestions in a comment only | Automatic commits, because a person must stay responsible for the code |
