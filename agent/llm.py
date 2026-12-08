@@ -9,7 +9,7 @@ from . import config
 def chat(messages, tools=None):
     """Send the conversation, return the assistant message as a dict."""
     key = os.environ.get("LLM_API_KEY") or os.environ.get("GITHUB_TOKEN") or "none"
-    body = {"model": config.LLM_MODEL, "messages": messages, "temperature": 0.2}
+    body = {"model": config.LLM_MODEL, "messages": messages}
     if tools:
         body["tools"] = tools
     r = requests.post(f"{config.LLM_BASE_URL}/chat/completions", json=body, timeout=120,
