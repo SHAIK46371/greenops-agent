@@ -24,32 +24,32 @@ Do these steps in order. Each has a check. Do not move on until the check passes
    git push -u origin main
    ```
 3. Settings > Collaborators: add every group member.
-4. Settings > Actions > General > Workflow permissions: choose **Read and write permissions**. Save.
 
 **Check:** the Actions tab shows a green **Tests** run.
 
-## 3. Prove the AI model works in the pipeline
+## 3. Connect the AI model
 
-1. Actions tab > **Hello agent** > **Run workflow**.
-2. Open the run and read the **Call the model** step.
+The agent works with any OpenAI-compatible provider. This project uses OpenAI.
 
-**Check:** the log shows the word `hello` from the model, and the **Read the grid** step prints a number.
+1. Create an API key at your provider, for this project only, with a spending limit (5 US dollars is plenty).
+2. Settings > Secrets and variables > Actions > **New repository secret**. Name: `LLM_API_KEY`. Paste the key. Never put the key in a file or a chat.
+3. Same page, **Variables** tab. Add `LLM_BASE_URL` = `https://api.openai.com/v1` and `LLM_MODEL` = `gpt-5.4-mini`.
+4. Actions tab > **Hello agent** > **Run workflow**.
 
-**If the model step fails**, do one of these, then run it again:
+**Check:** the run goes green. The **Call the model** step prints `hello` and the **Read the grid** step prints a number.
 
-- *Model not found:* open github.com/marketplace/models, pick a small chat model that supports tool calling, and put its exact name in a repository variable called `LLM_MODEL`.
-- *Permission or quota error:* create a paid API key with any OpenAI-compatible provider. Save the key as a repository **secret** called `LLM_API_KEY`, and set variables `LLM_BASE_URL` and `LLM_MODEL` for that provider. Never put the key in a file.
+**If the model step fails:** read the error in the log. A 401 means the key is wrong. A 404 means the model name is wrong for that provider. A 429 means the account has no credit or hit its limit.
 
-## 4. Create the labels
+## 4. Create the urgent label
 
-Issues > Labels > New label. Create three: `urgent`, `carbon-deferred`, `carbon-released`.
+Issues > Labels > New label. Create `urgent`. The agent creates `carbon-deferred` and `carbon-released` by itself the first time it uses them.
 
-**Check:** all three appear in the label list.
+**Check:** `urgent` appears in the label list.
 
 ## 5. First live pull request
 
 1. Set a repository variable `MOCK_INTENSITY` to `350`.
-2. Create a branch, make a small change to `workloads/inefficient_report.py` (for example add a comment line), push it and open a pull request.
+2. Create a branch, add a file with some wasteful code (or copy `workloads/inefficient_report.py` under a new name), and open a pull request.
 
 **Check:** within a few minutes the pull request has a **GreenOps review** comment naming wasteful code, the `carbon-deferred` label, and a **heavy job held** comment.
 
