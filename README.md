@@ -45,8 +45,10 @@ Set these under Settings > Secrets and variables > Actions > Variables.
 | `GREENOPS_THRESHOLD` | 200 | Hold jobs above this many gCO2/kWh |
 | `GREENOPS_MAX_WAIT_HOURS` | 12 | Longest a job may be held |
 | `MOCK_INTENSITY` | empty | Fake grid reading for demos. Empty means live data |
-| `LLM_MODEL` | `openai/gpt-4o-mini` | Model name from the GitHub Models catalogue |
-| `LLM_BASE_URL` | GitHub Models | Any OpenAI-compatible endpoint |
+| `LLM_MODEL` | `gpt-5.4-mini` | Model name at your AI provider |
+| `LLM_BASE_URL` | `https://api.openai.com/v1` | Any OpenAI-compatible endpoint |
+
+The API key goes in a repository **secret** called `LLM_API_KEY`. Never put it in a file.
 
 ## Known limits
 
