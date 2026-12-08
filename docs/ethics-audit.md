@@ -8,8 +8,8 @@ People must know when they are reading AI output.
 
 | Check | How | Result |
 | --- | --- | --- |
-| Every agent comment is signed as AI | Automated test `test_agent_posts_one_signed_review` | Pass (automated) |
-| Hold comments explain the reason and the number | Open a held pull request and read the comment | TO RUN |
+| Every agent comment is signed as AI | Automated test `test_agent_posts_one_signed_review` | Pass (automated). Also seen on pull request #1 |
+| Hold comments explain the reason and the number | Open a held pull request and read the comment | Pass. Pull request #1 showed the reading (350), the threshold (200), the 12-hour limit and the `urgent` instruction |
 | A new developer understands why their job was held | Ask an outside tester (see `user-tests/`) | TO RUN |
 
 ## 2. Human control
@@ -48,7 +48,7 @@ Mitigations already built: the 12-hour cap, the `urgent` label for anyone, and o
 
 | Point | Position |
 | --- | --- |
-| Code in a pull request is sent to a model provider | Only the diff is sent, cut to 12,000 characters. This repository holds sample code only. A company would need a provider agreement or a local model such as Ollama |
+| Code in a pull request is sent to a model provider (OpenAI) | Only the diff is sent, cut to 12,000 characters. This repository holds sample code only. A company would need a provider agreement or a local model such as Ollama |
 | Prompt injection: text in a diff could try to instruct the model | The model cannot change the job decision (the policy check decides), can post only one comment, and has no merge or write access. A misleading review is still possible, so a human reads it. Test this once and record the result: TO RUN |
 | Secrets in diffs | Not scanned. Named as a limitation. Never put secrets in code |
 | Personal data | The agent stores none. GitHub usernames appear in run logs |
@@ -68,6 +68,7 @@ List every review the agent got wrong during testing. Markers value this.
 
 | Pull request | What the agent said | What was true | Type (false alarm / missed / wrong fix) |
 | --- | --- | --- | --- |
+| #1 | Flagged the nested loop and the query inside a loop, with correct fixes. Said `average_cost` had no issues | `average_cost` loads the whole CSV into memory to read one column | Missed |
 | | | | |
 
 Minimum tests: the planted wasteful file (should find 3 issues), a clean file (should find none), a file with one subtle issue.
