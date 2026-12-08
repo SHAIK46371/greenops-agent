@@ -11,7 +11,7 @@ def _int(name, default):
 THRESHOLD = _int("GREENOPS_THRESHOLD", 200)
 # Never hold a job longer than this many hours.
 MAX_WAIT_HOURS = _int("GREENOPS_MAX_WAIT_HOURS", 12)
-# Largest diff (in characters) sent to the model. Keeps us inside free tier limits.
+# Largest diff (in characters) sent to the model. Keeps requests small and cheap.
 MAX_DIFF_CHARS = _int("GREENOPS_MAX_DIFF_CHARS", 12000)
 # Most model turns in one agent run.
 MAX_TURNS = _int("GREENOPS_MAX_TURNS", 8)
@@ -19,10 +19,10 @@ MAX_TURNS = _int("GREENOPS_MAX_TURNS", 8)
 CARBON_API = os.environ.get("CARBON_API", "").strip() or "https://api.carbonintensity.org.uk"
 
 # Any OpenAI-compatible endpoint works here.
-#   GitHub Models: https://models.github.ai/inference
+#   OpenAI:        https://api.openai.com/v1
 #   Ollama:        http://localhost:11434/v1
-LLM_BASE_URL = (os.environ.get("LLM_BASE_URL", "").strip() or "https://models.github.ai/inference").rstrip("/")
-LLM_MODEL = os.environ.get("LLM_MODEL", "").strip() or "openai/gpt-4o-mini"
+LLM_BASE_URL = (os.environ.get("LLM_BASE_URL", "").strip() or "https://api.openai.com/v1").rstrip("/")
+LLM_MODEL = os.environ.get("LLM_MODEL", "").strip() or "gpt-5.4-mini"
 
 LABEL_DEFERRED = "carbon-deferred"
 LABEL_RELEASED = "carbon-released"
