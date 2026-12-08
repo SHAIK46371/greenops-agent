@@ -1,0 +1,55 @@
+# The compute-heavy job. It never starts by itself: the agent or a person triggers it.
+name: Heavy job
+on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Pull request this run belongs to (optional)
+        required: false
+        default: ""
+      grid_intensity:
+        description: Grid intensity in gCO2/kWh when the job was released
+        required: false
+        default: ""
+      reason:
+        description: Why the job was released
+        required: false
+        default: "Started by hand"
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy codecarbon
+      - name: Train and measure
+        env:
+          WORK_SCALE: "4"
+          GRID: ${{ inputs.grid_intensity }}
+        run: python -m workloads.measure run --workload train_model --condition "pipeline run" --grid-intensity "${GRID:-200}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results
+          path: results/
+      - name: Report on the pull request
+        if: inputs.pr_number != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ inputs.pr_number }}
+          REASON: ${{ inputs.reason }}
+        run: |
+          {
+            echo "### GreenOps: heavy job finished"
+            echo
+            echo "Released because: $REASON"
+            echo
+            cat results/summary.md | tail -n +3
+            echo
+            echo "The grid figure is for Great Britain. GitHub's runners may be elsewhere, so the CO2 figure is an illustration, not a measurement of this run's real footprint."
+          } > comment.md
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file comment.md

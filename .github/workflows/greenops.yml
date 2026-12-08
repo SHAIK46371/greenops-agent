@@ -1,0 +1,39 @@
+# Runs the agent on every pull request: AI review plus the carbon gate.
+name: GreenOps agent
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  actions: write
+  models: read
+concurrency:
+  group: greenops-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  agent:
+    # Pull requests from forks get a read-only token, so the agent only runs on branches of this repo.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      # The agent code always comes from the default branch, never from the pull request.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Run the agent
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+          MOCK_INTENSITY: ${{ vars.MOCK_INTENSITY }}
+          GREENOPS_THRESHOLD: ${{ vars.GREENOPS_THRESHOLD }}
+          GREENOPS_MAX_WAIT_HOURS: ${{ vars.GREENOPS_MAX_WAIT_HOURS }}
+          MODE: ${{ github.event.action == 'labeled' && 'gate' || 'full' }}
+        run: python -m agent.run --pr ${{ github.event.pull_request.number }} --mode "$MODE"

@@ -1,0 +1,25 @@
+# Step 2 of the setup guide: proves the AI model can be called from GitHub Actions.
+name: Hello agent
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  models: read
+jobs:
+  hello:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Call the model
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+        run: python -m agent.llm
+      - name: Read the grid
+        run: python -m agent.carbon

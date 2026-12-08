@@ -1,0 +1,27 @@
+# Every 30 minutes: start held jobs when the grid is clean enough or they have waited long enough.
+name: GreenOps release
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  actions: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Release held jobs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MOCK_INTENSITY: ${{ vars.MOCK_INTENSITY }}
+          GREENOPS_THRESHOLD: ${{ vars.GREENOPS_THRESHOLD }}
+          GREENOPS_MAX_WAIT_HOURS: ${{ vars.GREENOPS_MAX_WAIT_HOURS }}
+        run: python -m agent.release
