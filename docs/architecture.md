@@ -8,7 +8,7 @@ flowchart TD
     WF --> LOOP
 
     subgraph AGENT[GreenOps-Agent]
-        LOOP[Agent loop<br/>agent/review.py] <--> LLM[Language model<br/>GitHub Models or Ollama]
+        LOOP[Agent loop<br/>agent/review.py] <--> LLM[Language model<br/>OpenAI API, or Ollama locally]
         LOOP --> T1[Tool: get_pr_diff]
         LOOP --> T2[Tool: get_carbon_intensity]
         LOOP --> T3[Tool: post_review]
