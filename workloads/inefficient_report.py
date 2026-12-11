@@ -43,6 +43,7 @@ def main():
     return {"revenue": revenue_by_region(customers, orders),
             "orders": order_count_by_region(db),
             "energy": energy_totals(path)}
+    
 
 
 if __name__ == "__main__":
